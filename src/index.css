@@ -1,0 +1,151 @@
+@import "tailwindcss";
+
+@layer base {
+  * {
+    box-sizing: border-box;
+  }
+  body {
+    margin: 0;
+    padding: 0;
+    background-color: #f8fafc;
+    color: #0f172a;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    user-select: none;
+    -webkit-user-select: none;
+    touch-action: pan-y;
+  }
+  input,
+  textarea,
+  select {
+    user-select: text;
+    -webkit-user-select: text;
+  }
+}
+
+/* Native <dialog> modal scroll containment & backdrop styling */
+dialog:modal {
+  overscroll-behavior: contain;
+}
+
+dialog::backdrop {
+  background-color: rgba(15, 23, 42, 0.35);
+  overflow: hidden;
+  overscroll-behavior: contain;
+}
+
+dialog.dialog-solid-backdrop::backdrop {
+  background-color: #ffffff;
+  backdrop-filter: none;
+  overflow: hidden;
+  overscroll-behavior: contain;
+}
+
+dialog.dialog-subtle-backdrop::backdrop {
+  background-color: rgba(15, 23, 42, 0.35);
+  backdrop-filter: none;
+  overflow: hidden;
+  overscroll-behavior: contain;
+}
+
+/* Defer invalid form styling until after user interaction */
+input:is(:user-invalid, .user-invalid-fallback),
+select:is(:user-invalid, .user-invalid-fallback) {
+  border-color: #dc2626;
+  background-color: #fef2f2;
+}
+
+/* Custom scrollbars using standard CSS properties with legacy WebKit fallback */
+.custom-scrollbar {
+  --scrollbar-thumb: #94a3b8;
+  --scrollbar-track: #f1f5f9;
+  scrollbar-width: thin;
+  scrollbar-color: var(--scrollbar-thumb) var(--scrollbar-track);
+  scrollbar-gutter: stable;
+  overscroll-behavior: auto;
+}
+
+@media (min-width: 768px) {
+  .custom-scrollbar {
+    overscroll-behavior: contain;
+  }
+}
+
+@supports not (scrollbar-color: auto) {
+  .custom-scrollbar {
+    scrollbar-width: auto;
+  }
+  .custom-scrollbar::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+  }
+  .custom-scrollbar::-webkit-scrollbar-track {
+    background: var(--scrollbar-track);
+    border-radius: 4px;
+  }
+  .custom-scrollbar::-webkit-scrollbar-thumb {
+    background: var(--scrollbar-thumb);
+    border-radius: 4px;
+  }
+  .custom-scrollbar::-webkit-scrollbar-thumb:hover {
+    background: #64748b;
+  }
+}
+
+/* Interactive double-beat ("beep-beep") heartbeat animation */
+@keyframes heart-beep {
+  0%, 100% {
+    transform: scale(1);
+    filter: drop-shadow(0 0 0 rgba(244, 63, 94, 0));
+  }
+  14% {
+    transform: scale(1.3);
+    filter: drop-shadow(0 0 4px rgba(244, 63, 94, 0.55));
+  }
+  28% {
+    transform: scale(0.95);
+    filter: drop-shadow(0 0 1px rgba(244, 63, 94, 0.15));
+  }
+  42% {
+    transform: scale(1.22);
+    filter: drop-shadow(0 0 3px rgba(244, 63, 94, 0.45));
+  }
+  65% {
+    transform: scale(1);
+    filter: drop-shadow(0 0 0 rgba(244, 63, 94, 0));
+  }
+}
+
+@keyframes heart-ring-beep {
+  0%, 65%, 100% {
+    transform: scale(0.9);
+    opacity: 0;
+  }
+  14% {
+    transform: scale(1.45);
+    opacity: 0.45;
+  }
+  42% {
+    transform: scale(1.75);
+    opacity: 0;
+  }
+}
+
+.animate-heart-beep {
+  animation: heart-beep 1.35s cubic-bezier(0.25, 1, 0.5, 1) infinite;
+  transform-origin: center;
+}
+
+.group:hover .animate-heart-beep,
+.animate-heart-beep:hover {
+  animation-duration: 0.8s;
+}
+
+.animate-heart-ring {
+  animation: heart-ring-beep 1.35s cubic-bezier(0.25, 1, 0.5, 1) infinite;
+}
+
+.group:hover .animate-heart-ring {
+  animation-duration: 0.8s;
+}
