@@ -1,24 +1,6 @@
 import { MealKey, MealPhoto } from '../types';
 import { API_BASE } from './api';
-
-const API_KEY = (import.meta.env.VITE_API_KEY || '').trim();
-
-function authHeaders(): Record<string, string> {
-  return API_KEY ? { 'X-Client-Key': API_KEY } : {};
-}
-
-/** Stable anonymous id for this browser/device, used to scope a user's photos. */
-export function getDeviceUserId(): string {
-  const KEY = 'nutrisense_device_id';
-  let id = localStorage.getItem(KEY);
-  if (!id) {
-    id = typeof crypto !== 'undefined' && 'randomUUID' in crypto
-      ? crypto.randomUUID()
-      : `dev-${Date.now()}-${Math.random().toString(36).slice(2, 10)}`;
-    localStorage.setItem(KEY, id);
-  }
-  return id;
-}
+import { getAuthHeaders } from './auth';
 
 /** Today's date in Bangladesh Standard Time (UTC+6) as YYYY-MM-DD. */
 export function todayBDT(): string {
@@ -66,10 +48,25 @@ export async function compressImage(file: File, maxSide = 1600, quality = 0.82):
   }
 }
 
+function uploadFilename(file: File, blob: Blob): string {
+  const base = (file.name || 'meal').replace(/\.[^.]+$/, '');
+  if (blob === file) return file.name || 'meal.jpg';
+  return `${base}.jpg`;
+}
+
+async function safeFetch(input: RequestInfo | URL, init?: RequestInit): Promise<Response> {
+  try {
+    return await fetch(input, init);
+  } catch {
+    throw new Error('Cannot reach server (it may be waking up on Render — wait 20-30s and try again).');
+  }
+}
+
 export async function listMealPhotos(logDate?: string): Promise<MealPhoto[]> {
-  const params = new URLSearchParams({ user_id: getDeviceUserId() });
+  const params = new URLSearchParams();
   if (logDate) params.set('log_date', logDate);
-  const res = await fetch(`${API_BASE}/meal-photos?${params.toString()}`, { headers: authHeaders() });
+  const query = params.toString() ? `?${params.toString()}` : '';
+  const res = await safeFetch(`${API_BASE}/meal-photos${query}`, { headers: getAuthHeaders() });
   if (!res.ok) throw new Error(await parseError(res));
   const data = await res.json();
   return data.photos as MealPhoto[];
@@ -78,17 +75,18 @@ export async function listMealPhotos(logDate?: string): Promise<MealPhoto[]> {
 export async function uploadMealPhoto(
   file: File,
   meal: MealKey,
-  logDate: string,
-  userName?: string
+  logDate: string
 ): Promise<MealPhoto> {
   const blob = await compressImage(file);
   const form = new FormData();
-  form.append('file', blob, (file.name || 'meal').replace(/\.[^.]+$/, '') + '.jpg');
-  form.append('user_id', getDeviceUserId());
+  form.append('file', blob, uploadFilename(file, blob));
   form.append('meal', meal);
   form.append('log_date', logDate);
-  if (userName) form.append('user_name', userName);
-  const res = await fetch(`${API_BASE}/meal-photos`, { method: 'POST', headers: authHeaders(), body: form });
+  const res = await safeFetch(`${API_BASE}/meal-photos`, {
+    method: 'POST',
+    headers: getAuthHeaders(),
+    body: form
+  });
   if (!res.ok) throw new Error(await parseError(res));
   return (await res.json()).photo as MealPhoto;
 }
@@ -98,24 +96,25 @@ export async function updateMealPhoto(
   changes: { meal?: MealKey; logDate?: string; file?: File }
 ): Promise<MealPhoto> {
   const form = new FormData();
-  form.append('user_id', getDeviceUserId());
   if (changes.meal) form.append('meal', changes.meal);
   if (changes.logDate) form.append('log_date', changes.logDate);
   if (changes.file) {
     const blob = await compressImage(changes.file);
-    form.append('file', blob, (changes.file.name || 'meal').replace(/\.[^.]+$/, '') + '.jpg');
+    form.append('file', blob, uploadFilename(changes.file, blob));
   }
-  const res = await fetch(`${API_BASE}/meal-photos/${id}`, { method: 'PUT', headers: authHeaders(), body: form });
+  const res = await safeFetch(`${API_BASE}/meal-photos/${id}`, {
+    method: 'PUT',
+    headers: getAuthHeaders(),
+    body: form
+  });
   if (!res.ok) throw new Error(await parseError(res));
   return (await res.json()).photo as MealPhoto;
 }
 
 export async function deleteMealPhoto(id: number): Promise<void> {
-  const params = new URLSearchParams({ user_id: getDeviceUserId() });
-  const res = await fetch(`${API_BASE}/meal-photos/${id}?${params.toString()}`, {
+  const res = await safeFetch(`${API_BASE}/meal-photos/${id}`, {
     method: 'DELETE',
-    headers: authHeaders()
+    headers: getAuthHeaders()
   });
   if (!res.ok) throw new Error(await parseError(res));
 }
-

@@ -1,4 +1,6 @@
 export interface UserProfile {
+  id?: number;
+  username?: string;
   name: string;
   age: number;
   gender: string;
@@ -14,6 +16,8 @@ export interface UserProfile {
   target_protein_g: number;
   target_carb_g: number;
   target_fat_g: number;
+  created_at?: string | null;
+  updated_at?: string | null;
 }
 
 export interface FoodItem {
@@ -45,6 +49,7 @@ export type MealLogs = Record<MealKey, LoggedItem[]>;
 
 export interface MealPhoto {
   id: number;
+  account_id?: number | null;
   user_id: string;
   user_name?: string | null;
   meal: MealKey;
