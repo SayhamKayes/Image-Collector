@@ -344,20 +344,22 @@ export const App: React.FC = () => {
           </div>
 
           <div className="flex items-center gap-1.5 sm:gap-2 flex-wrap">
-            <button
-              type="button"
-              onClick={handleExportExcel}
-              disabled={exportingExcel}
-              className="inline-flex items-center gap-1.5 px-2.5 py-1.5 bg-emerald-600 hover:bg-emerald-700 disabled:opacity-60 text-white rounded-lg text-xs font-bold shadow-xs transition cursor-pointer"
-              title="Export all users & meals to Excel (.xlsx)"
-            >
-              {exportingExcel ? (
-                <Loader2 className="w-3.5 h-3.5 animate-spin" />
-              ) : (
-                <FileSpreadsheet className="w-3.5 h-3.5" />
-              )}
-              <span>Export Excel</span>
-            </button>
+            {user.is_admin && (
+              <button
+                type="button"
+                onClick={handleExportExcel}
+                disabled={exportingExcel}
+                className="inline-flex items-center gap-1.5 px-2.5 py-1.5 bg-emerald-600 hover:bg-emerald-700 disabled:opacity-60 text-white rounded-lg text-xs font-bold shadow-xs transition cursor-pointer"
+                title="Admin: Export all users & meals to Excel (.xlsx)"
+              >
+                {exportingExcel ? (
+                  <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                ) : (
+                  <FileSpreadsheet className="w-3.5 h-3.5" />
+                )}
+                <span>Export Excel</span>
+              </button>
+            )}
 
             <button
               type="button"

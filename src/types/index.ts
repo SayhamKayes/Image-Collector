@@ -1,6 +1,7 @@
 export interface UserProfile {
   id?: number;
   username?: string;
+  is_admin?: boolean;
   name: string;
   age: number;
   gender: string;
